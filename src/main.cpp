@@ -2,7 +2,7 @@
 #include <FastLED.h>
 #include <IRremote.hpp>
 
-
+#define PULT_TIPE 2
 #define IR_DATA_PIN 3       // Пин для ИК-приемника
 #define LEDS_NUMS 27        // Количество светодиодов в ленте
 #define LEDS_DATA_PIN 9     // пин для ленты
@@ -40,6 +40,7 @@ void loop() {
   // считывает команды с ИК - пульта и определяем режим
   
     if (IrReceiver.decode()) {
+    if (PULT_TIPE == 1){
     if (IrReceiver.decodedIRData.command == 0x15) work = 1; // + 
     if (IrReceiver.decodedIRData.command == 0x7) work = 0; // - 
     
@@ -48,7 +49,7 @@ void loop() {
     if (IrReceiver.decodedIRData.command == 0x5A) mode = 6; // 6 
     if (IrReceiver.decodedIRData.command == 0x45) mode = 9; // ch- rainbow
     if (IrReceiver.decodedIRData.command == 0x46) mode = 10; // ch runner
-    if (IrReceiver.decodedIRData.command == 0x47) mode = 11; // ch+ random
+    if (IrReceiver.decodedIRData.command == 0x47) {mode = 11; fill_solid(leds, LEDS_NUMS, CRGB::Black);} // ch+ random
     if (IrReceiver.decodedIRData.command == 0x42) delay1 += 10; // 7
     if (IrReceiver.decodedIRData.command == 0x52) delay1 -= 10; // 8
     if (delay1 > 1000) delay1 = 1000; 
@@ -74,6 +75,43 @@ void loop() {
     }                                    // ← закрывает 0x44
 
     IrReceiver.resume();                 // ← ВНУТРИ decode()
+  }
+    if (PULT_TIPE == 2){
+    if (IrReceiver.decodedIRData.command == 0xD) work = 1; // + 
+    if (IrReceiver.decodedIRData.command == 0x16) work = 0; // - 
+    
+    if (IrReceiver.decodedIRData.command == 0x45) mode = 4; // 4 
+    if (IrReceiver.decodedIRData.command == 0x46) mode = 5; // 5 
+    if (IrReceiver.decodedIRData.command == 0x47) mode = 6; // 6 
+    if (IrReceiver.decodedIRData.command == 0x44) mode = 9; // ch- rainbow
+    if (IrReceiver.decodedIRData.command == 0x40) mode = 10; // ch runner
+    if (IrReceiver.decodedIRData.command == 0x43) {mode = 11; fill_solid(leds, LEDS_NUMS, CRGB::Black);} // ch+ random
+    if (IrReceiver.decodedIRData.command == 0x18) delay1 += 10; // 7
+    if (IrReceiver.decodedIRData.command == 0x52) delay1 -= 10; // 8
+    if (delay1 > 1000) delay1 = 1000; 
+    if (delay1 < 0) delay1 = 0; 
+
+
+     if (IrReceiver.decodedIRData.command == 0x5A) { // >>
+      yark += 50;
+      if (yark > 255) yark = 255;
+      FastLED.setBrightness(yark);
+      if (IrReceiver.isIdle()) {
+        FastLED.show();
+      }
+    }                                    // ← одна скобка, закрывает 0x40
+
+    if (IrReceiver.decodedIRData.command == 0x8) { // <<
+      yark -= 50;
+      if (yark < 0) yark = 0;
+      FastLED.setBrightness(yark);
+      if (IrReceiver.isIdle()) {
+        FastLED.show();
+      }
+    }                                    // ← закрывает 0x44
+
+    IrReceiver.resume();                 // ← ВНУТРИ decode()
+  }
   }                                      // ← закрывает if (decode())
 
   /*
